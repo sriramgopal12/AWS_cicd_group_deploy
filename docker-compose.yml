@@ -1,0 +1,59 @@
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: learning
+    restart: always
+    environment:
+      MYSQL_DATABASE: learning
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - learning-net
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./groupproject
+      dockerfile: Dockerfile.backend
+    container_name: learning-backend
+    restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/learning
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      db:
+        condition: service_healthy # wait for MySQL to pass healthcheck
+    ports:
+      - "8080:8080"
+    networks:
+      - learning-net
+
+  frontend:
+    build:
+      context: ./Learning_frontend
+      dockerfile: Dockerfile.frontend
+    container_name: learning-frontend
+    restart: always
+    ports:
+      - "8082:8080"
+    depends_on:
+      - backend
+    networks:
+      - learning-net
+
+volumes:
+  db_data:
+
+networks:
+  learning-net:
+    driver: bridge
