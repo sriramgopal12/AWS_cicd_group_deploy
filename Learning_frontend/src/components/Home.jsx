@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { coursesAPI } from '../api/api';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -24,13 +25,9 @@ const Home = () => {
   const fetchCourses = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:8080/api/courses');
+      const response = await coursesAPI.getAll();
       
-      if (!response.ok) {
-        throw new Error('Failed to fetch courses');
-      }
-      
-      const data = await response.json();
+      const data = response.data;
       setCourses(data);
       
       // As a fallback, also check localStorage to show any courses added there

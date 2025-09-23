@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { coursesAPI, materialsAPI, assignmentsAPI, evaluationsAPI } from '../api/api';
 
 export default function Admin() {
   const [username, setUsername] = useState('');
@@ -63,13 +64,13 @@ export default function Admin() {
     const fetchData = async () => {
       try {
         // Try to fetch courses from API
-        const coursesResponse = await fetch('http://localhost:8080/api/courses');
-        if (coursesResponse.ok) {
-          const coursesData = await coursesResponse.json();
+        try {
+          const coursesResponse = await coursesAPI.getAll();
+          const coursesData = coursesResponse.data;
           setCourses(coursesData);
           // Also save to localStorage
           localStorage.setItem('courses', JSON.stringify(coursesData));
-        } else {
+        } catch (error) {
           // If API fails, try loading from localStorage
           const savedCourses = localStorage.getItem('courses');
           if (savedCourses) {
@@ -78,13 +79,13 @@ export default function Admin() {
         }
         
         // Try to fetch materials from API
-        const materialsResponse = await fetch('http://localhost:8080/api/materials');
-        if (materialsResponse.ok) {
-          const materialsData = await materialsResponse.json();
+        try {
+          const materialsResponse = await materialsAPI.getAll();
+          const materialsData = materialsResponse.data;
           setMaterials(materialsData);
           // Also save to localStorage
           localStorage.setItem('materials', JSON.stringify(materialsData));
-        } else {
+        } catch (error) {
           // If API fails, try loading from localStorage
           const savedMaterials = localStorage.getItem('materials');
           if (savedMaterials) {
@@ -93,13 +94,13 @@ export default function Admin() {
         }
         
         // Try to fetch assignments from API
-        const assignmentsResponse = await fetch('http://localhost:8080/api/assignments');
-        if (assignmentsResponse.ok) {
-          const assignmentsData = await assignmentsResponse.json();
+        try {
+          const assignmentsResponse = await assignmentsAPI.getAll();
+          const assignmentsData = assignmentsResponse.data;
           setAssignments(assignmentsData);
           // Also save to localStorage
           localStorage.setItem('assignments', JSON.stringify(assignmentsData));
-        } else {
+        } catch (error) {
           // If API fails, try loading from localStorage
           const savedAssignments = localStorage.getItem('assignments');
           if (savedAssignments) {
@@ -108,13 +109,13 @@ export default function Admin() {
         }
         
         // Try to fetch evaluations from API
-        const evaluationsResponse = await fetch('http://localhost:8080/api/evaluations');
-        if (evaluationsResponse.ok) {
-          const evaluationsData = await evaluationsResponse.json();
+        try {
+          const evaluationsResponse = await evaluationsAPI.getAll();
+          const evaluationsData = evaluationsResponse.data;
           setEvaluations(evaluationsData);
           // Also save to localStorage
           localStorage.setItem('evaluations', JSON.stringify(evaluationsData));
-        } else {
+        } catch (error) {
           // If API fails, try loading from localStorage
           const savedEvaluations = localStorage.getItem('evaluations');
           if (savedEvaluations) {
@@ -289,34 +290,16 @@ helloWorld();`}
     };
 
     try {
-      const response = await fetch('http://localhost:8080/api/courses', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(course)
-      });
-
-      if (response.ok) {
-        const savedCourse = await response.json();
-        const updatedCourses = [...courses, savedCourse];
-        setCourses(updatedCourses);
-        
-        // Also save to localStorage as backup to ensure courses are visible in Home
-        localStorage.setItem('courses', JSON.stringify(updatedCourses));
-        
-        setNewCourse({ title: '', category: '', description: '', level: 'Beginner' });
-      } else {
-        console.error('Failed to add course');
-        
-        // If API fails, still update local state and localStorage
-        const newCourseWithId = { ...course, id: Date.now() };
-        const updatedCourses = [...courses, newCourseWithId];
-        setCourses(updatedCourses);
-        localStorage.setItem('courses', JSON.stringify(updatedCourses));
-        
-        setNewCourse({ title: '', category: '', description: '', level: 'Beginner' });
-      }
+      const response = await coursesAPI.create(course);
+      
+      const savedCourse = response.data;
+      const updatedCourses = [...courses, savedCourse];
+      setCourses(updatedCourses);
+      
+      // Also save to localStorage as backup to ensure courses are visible in Home
+      localStorage.setItem('courses', JSON.stringify(updatedCourses));
+      
+      setNewCourse({ title: '', category: '', description: '', level: 'Beginner' });
     } catch (error) {
       console.error('Error:', error);
       
@@ -346,17 +329,9 @@ helloWorld();`}
       // Load courses on component mount
       const fetchCourses = async () => {
         try {
-          const response = await fetch('http://localhost:8080/api/courses');
-          if (response.ok) {
-            const data = await response.json();
-            setCourses(data);
-          } else {
-            // If API fails, try loading from localStorage
-            const savedCourses = localStorage.getItem('courses');
-            if (savedCourses) {
-              setCourses(JSON.parse(savedCourses));
-            }
-          }
+          const response = await coursesAPI.getAll();
+          const data = response.data;
+          setCourses(data);
         } catch (error) {
           console.error('Error fetching courses:', error);
           // If API call fails, try loading from localStorage
@@ -382,34 +357,16 @@ helloWorld();`}
     };
 
     try {
-      const response = await fetch('http://localhost:8080/api/materials', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(material)
-      });
-
-      if (response.ok) {
-        const saved = await response.json();
-        const updatedMaterials = [...materials, saved];
-        setMaterials(updatedMaterials);
-        
-        // Save to localStorage as backup
-        localStorage.setItem('materials', JSON.stringify(updatedMaterials));
-        
-        setNewMaterial({ courseId: '', title: '', type: 'PDF', file: null });
-      } else {
-        console.error('Failed to upload material');
-        
-        // If API fails, still update local state and localStorage
-        const newMaterialWithId = { ...material, id: Date.now() };
-        const updatedMaterials = [...materials, newMaterialWithId];
-        setMaterials(updatedMaterials);
-        localStorage.setItem('materials', JSON.stringify(updatedMaterials));
-        
-        setNewMaterial({ courseId: '', title: '', type: 'PDF', file: null });
-      }
+      const response = await materialsAPI.create(material);
+      
+      const saved = response.data;
+      const updatedMaterials = [...materials, saved];
+      setMaterials(updatedMaterials);
+      
+      // Save to localStorage as backup
+      localStorage.setItem('materials', JSON.stringify(updatedMaterials));
+      
+      setNewMaterial({ courseId: '', title: '', type: 'PDF', file: null });
     } catch (error) {
       console.error('Error:', error);
       
@@ -431,11 +388,11 @@ helloWorld();`}
     const fetchData = async () => {
       try {
         // Try to fetch courses from API
-        const coursesResponse = await fetch('http://localhost:8080/api/courses');
-        if (coursesResponse.ok) {
-          const coursesData = await coursesResponse.json();
+        try {
+          const coursesResponse = await coursesAPI.getAll();
+          const coursesData = coursesResponse.data;
           setCourses(coursesData);
-        } else {
+        } catch (error) {
           // If API fails, try loading from localStorage
           const savedCourses = localStorage.getItem('courses');
           if (savedCourses) {
@@ -444,11 +401,11 @@ helloWorld();`}
         }
         
         // Try to fetch materials from API
-        const materialsResponse = await fetch('http://localhost:8080/api/materials');
-        if (materialsResponse.ok) {
-          const materialsData = await materialsResponse.json();
+        try {
+          const materialsResponse = await materialsAPI.getAll();
+          const materialsData = materialsResponse.data;
           setMaterials(materialsData);
-        } else {
+        } catch (error) {
           // If API fails, try loading from localStorage
           const savedMaterials = localStorage.getItem('materials');
           if (savedMaterials) {
@@ -490,33 +447,16 @@ helloWorld();`}
     };
     
     try {
-      const response = await fetch('http://localhost:8080/api/assignments', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(assignment)
-      });
-
-      if (response.ok) {
-        const savedAssignment = await response.json();
-        const updatedAssignments = [...assignments, savedAssignment];
-        setAssignments(updatedAssignments);
-        
-        // Save to localStorage
-        localStorage.setItem('assignments', JSON.stringify(updatedAssignments));
-        
-        setNewAssignment({ courseId: '', title: '', description: '', dueDate: '' });
-      } else {
-        console.error('Failed to create assignment');
-        
-        // If API fails, still update local state and localStorage
-        const updatedAssignments = [...assignments, assignment];
-        setAssignments(updatedAssignments);
-        localStorage.setItem('assignments', JSON.stringify(updatedAssignments));
-        
-        setNewAssignment({ courseId: '', title: '', description: '', dueDate: '' });
-      }
+      const response = await assignmentsAPI.create(assignment);
+      
+      const savedAssignment = response.data;
+      const updatedAssignments = [...assignments, savedAssignment];
+      setAssignments(updatedAssignments);
+      
+      // Save to localStorage
+      localStorage.setItem('assignments', JSON.stringify(updatedAssignments));
+      
+      setNewAssignment({ courseId: '', title: '', description: '', dueDate: '' });
     } catch (error) {
       console.error('Error creating assignment:', error);
       
@@ -543,33 +483,16 @@ helloWorld();`}
     };
     
     try {
-      const response = await fetch('http://localhost:8080/api/evaluations', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(evaluation)
-      });
-
-      if (response.ok) {
-        const savedEvaluation = await response.json();
-        const updatedEvaluations = [...evaluations, savedEvaluation];
-        setEvaluations(updatedEvaluations);
-        
-        // Save to localStorage
-        localStorage.setItem('evaluations', JSON.stringify(updatedEvaluations));
-        
-        setNewEvaluation({ studentName: '', courseId: '', assignmentId: '', grade: '', feedback: '' });
-      } else {
-        console.error('Failed to submit evaluation');
-        
-        // If API fails, still update local state and localStorage
-        const updatedEvaluations = [...evaluations, evaluation];
-        setEvaluations(updatedEvaluations);
-        localStorage.setItem('evaluations', JSON.stringify(updatedEvaluations));
-        
-        setNewEvaluation({ studentName: '', courseId: '', assignmentId: '', grade: '', feedback: '' });
-      }
+      const response = await evaluationsAPI.create(evaluation);
+      
+      const savedEvaluation = response.data;
+      const updatedEvaluations = [...evaluations, savedEvaluation];
+      setEvaluations(updatedEvaluations);
+      
+      // Save to localStorage
+      localStorage.setItem('evaluations', JSON.stringify(updatedEvaluations));
+      
+      setNewEvaluation({ studentName: '', courseId: '', assignmentId: '', grade: '', feedback: '' });
     } catch (error) {
       console.error('Error submitting evaluation:', error);
       

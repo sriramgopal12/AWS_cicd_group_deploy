@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
+import { authAPI } from '../api/api';
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -10,8 +10,8 @@ export default function Login() {
   const handleLogin = (e) => {
     e.preventDefault();
 
-    axios
-      .post('http://localhost:8080/check', { username, password })
+    authAPI
+      .login({ username, password })
       .then((res) => {
         if (res.data.role !== 0) {
           localStorage.setItem('un', res.data.username);

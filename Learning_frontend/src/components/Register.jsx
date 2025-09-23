@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { authAPI } from '../api/api';
 
 export default function Register() {
   const [username, setUsername] = useState('');
@@ -11,8 +11,8 @@ export default function Register() {
   const handleRegister = (e) => {
     e.preventDefault();
 
-    axios
-      .post('http://localhost:8080/register', {
+    authAPI
+      .register({
         username,
         password,
         role,
