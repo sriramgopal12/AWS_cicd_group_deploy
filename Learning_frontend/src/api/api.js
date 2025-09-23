@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Base URL for all API requests
-const BASE_URL = 'http://54.196.131.156:8080';
+const BASE_URL = 'http://54.196.131.156:8083';
 
 // Create axios instance with base configuration
 const api = axios.create({
@@ -81,4 +81,5 @@ export const evaluationsAPI = {
 // Export the configured axios instance for custom requests
 
 export default api;
+
 
